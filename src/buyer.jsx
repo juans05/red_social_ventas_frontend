@@ -18,7 +18,7 @@ const copy = async (text) => { await navigator.clipboard.writeText(text); toast(
 const Share = ({ url }) => <Btn onClick={() => copy(url || location.href)}>Compartir</Btn>;
 
 /** Me gusta, No me gusta, Compartir y Guardar de un short o un producto. */
-function Reactions({ target, id, initial, url, onShare, save = true }) {
+function Reactions({ target, id, initial, url, onShare, save = true, children }) {
   const go = useNavigate();
   const [m, setM] = useState({ liked: false, disliked: false, saved: false, likes: null, ...initial });
   // En los videos el total no viene aquí: se ajusta con mi propio cambio.
@@ -28,13 +28,14 @@ function Reactions({ target, id, initial, url, onShare, save = true }) {
     <Btn className={m[field] ? 'primary' : ''} aria-label={label} aria-pressed={m[field]} data-ico={ico} onClick={async () => {
       if (!session.access) return void go('/entrar');
       merge(await api(`/marks/${target}/${id}/${kind}`, { method: m[field] ? 'DELETE' : 'PUT' }));
-    }}><span className="ico" aria-hidden="true">{ico}</span>{text}</Btn>
+    }}><span className="ico" aria-hidden="true">{ico}</span><span className={typeof text === 'number' ? 'num' : 'lbl'}>{text}</span></Btn>
   );
   return (
     <div className="row react">
       {toggle('like', 'liked', 'Me gusta', '♥', m.likes ?? 'Me gusta')}
       {toggle('dislike', 'disliked', 'No me gusta', '👎', 'No me gusta')}
-      <Btn onClick={async () => { await copy(url || location.href); onShare?.(); }}><span className="ico" aria-hidden="true">↗</span>Compartir</Btn>
+      <Btn aria-label="Compartir" onClick={async () => { await copy(url || location.href); onShare?.(); }}><span className="ico" aria-hidden="true">↗</span><span className="lbl">Compartir</span></Btn>
+      {children}
       {save && toggle('save', 'saved', 'Guardar', '🔖', m.saved ? 'Guardado' : 'Guardar')}
     </div>
   );
@@ -51,12 +52,16 @@ const LiveBubble = ({ l }) => (
 export const VideoCard = ({ v }) => (
   <Link to={'/short/' + v.id}>
     <div className="thumb tall"><Img url={v.thumbnailUrl} alt={v.caption || 'Short'} />{v.viewCount != null && <span className="tag bl">{v.viewCount} vistas</span>}</div>
-    <div>{v.caption || '@' + v.owner?.username}</div>
+    {v.caption && <div className="caption">{v.caption}</div>}
+    <div className="by">
+      <Avatar user={v.owner} /><span className="grow">@{v.owner?.username}</span>
+      {!v.hideLikes && v.likeCount != null && <span aria-label={`${v.likeCount} me gusta`}>♥ {v.likeCount}</span>}
+    </div>
   </Link>
 );
 const videoCard = (v) => <VideoCard key={v.id} v={v} />;
 
-const Photo = ({ url, alt }) => (url ? <Img url={url} alt={alt} /> : <span className="nophoto">Sin foto</span>);
+const Photo = ({ url, alt, ...img }) => (url ? <Img url={url} alt={alt} {...img} /> : <span className="nophoto">Sin foto</span>);
 
 export const ProductCard = ({ p }) => (
   <Link to={'/p/' + p.id} className="card">
@@ -339,13 +344,18 @@ function ShortView({ v, comments, focus }) {
   return (
     <div className="watch">
       <div className="stack">
-        <div className="player vertical"><video src={v.playbackUrl} poster={v.thumbnailUrl} controls autoPlay loop playsInline muted /></div>
-        <div className="row">
-          <Avatar user={v.owner} />
-          <Link to={'/u/' + v.owner.username} className="grow"><b>{v.owner.displayName}</b><div className="muted">{v.caption || ''}</div></Link>
+        {/* En el celular el usuario y los botones van encima del video, para verlos sin bajar. */}
+        <div className="reel stack">
+          <div className="player vertical"><video src={v.playbackUrl} poster={v.thumbnailUrl} controls autoPlay loop playsInline muted /></div>
+          <div className="row author">
+            <Avatar user={v.owner} />
+            <Link to={'/u/' + v.owner.username} className="grow"><b>{v.owner.displayName || '@' + v.owner.username}</b><div className="muted">{v.caption || ''}</div></Link>
+          </div>
+          <Reactions target="video" id={v.id} initial={{ liked: v.likedByMe, likes: v.likeCount }} url={`${ORIGIN}/v/${v.id}`}
+            onShare={() => api(`/videos/${v.id}/share`, { body: {} }).catch(() => {})}>
+            {!v.commentsOff && <button type="button" aria-label="Ver comentarios" onClick={() => document.getElementById('comentarios').scrollIntoView({ behavior: 'smooth' })}><span className="ico" aria-hidden="true">💬</span><span className="num">{v.commentCount ?? list.length}</span></button>}
+          </Reactions>
         </div>
-        <Reactions target="video" id={v.id} initial={{ liked: v.likedByMe, likes: v.likeCount }} url={`${ORIGIN}/v/${v.id}`}
-          onShare={() => api(`/videos/${v.id}/share`, { body: {} }).catch(() => {})} />
         {(v.products || []).map((p) => (
           <div key={p.id} className="card"><div className="row">
             <Img url={imageOf(p)} className="mini" /><div className="grow"><b>{p.title}</b><div className="price">{soles(p.price)}</div></div>
@@ -353,7 +363,7 @@ function ShortView({ v, comments, focus }) {
           </div></div>
         ))}
       </div>
-      <aside className="chat">
+      <aside className="chat" id="comentarios">
         <h3>Comentarios</h3>
         <div className="lines"><div className="stack">
           {list.map((c) => {
@@ -653,7 +663,7 @@ function ProductView({ p, categories }) {
           {photos.length > 1 && <div className="minis">{photos.map((u, i) => (
             <button key={u} type="button" className="pick" aria-label={`Ver foto ${i + 1}`} aria-current={i === shot ? 'true' : undefined} onClick={() => setShot(i)}><Img url={u} className="mini" /></button>
           ))}</div>}
-          <div className="thumb square"><Photo url={photos[shot]} alt={p.title} /></div>
+          <div className="thumb square"><Photo url={photos[shot]} alt={p.title} w={1200} eager /></div>
         </div>
         <div className="stack">
           {s && <Link className="row" to={'/t/' + s.slug}>{s.logoUrl && <Img url={s.logoUrl} className="avatar" />}<b>Visita la tienda {s.name}</b></Link>}

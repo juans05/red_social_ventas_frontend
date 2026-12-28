@@ -59,6 +59,8 @@ export function toast(text) {
 export const soles = (n) => 'S/ ' + Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 export const when = (d) => new Date(d).toLocaleString('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 export const safe = (url) => (typeof url === 'string' && /^https:\/\//.test(url) ? url : null);
+/** Cloudinary entrega la foto al ancho pedido y en el formato más liviano que entienda el navegador. */
+export const sized = (url, w = 800) => url.replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/)/, `$1f_auto,q_auto,c_limit,w_${w}/$2`);
 export const imageOf = (p) => safe(typeof p?.images?.[0] === 'string' ? p.images[0] : p?.images?.[0]?.url);
 // fetch no informa cuánto lleva subido; XHR sí.
 const send = (url, body, onProgress) => new Promise((ok, fail) => {

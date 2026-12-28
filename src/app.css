@@ -427,3 +427,44 @@ body:has(.uploader[open]) { overflow: hidden; }
   .inbox:not(.open) .inbox-empty, .inbox.open .inbox-list { display: none; }
   .inbox-chat .back { display: inline-block; }
 }
+
+/* Comunidades: filas compactas, para ver varias de un vistazo en el celular. */
+.grid.communities { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 10px; }
+.grid > a.card.community { flex-direction: row; align-items: center; gap: 14px; padding: 6px 0; }
+.community .thumb { width: 88px; flex: none; display: grid; place-items: center; font: 800 38px var(--display); }
+.community .thumb.tone0 { background: var(--fu); color: var(--ink); }
+.community .thumb.tone1 { background: var(--ye); color: var(--ink); }
+.community .thumb.tone2 { background: var(--ink); color: #fff; }
+.community b { display: block; font: 800 16px/1.25 var(--display); }
+.community p { margin: 2px 0 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .top { gap: 10px; padding-inline: 12px; }
+  #search { flex: 1; min-width: 0; }
+  /* Con menos de 16px el iPhone hace zoom al escribir. */
+  input, select, textarea, .inbox input { font-size: 16px; }
+  .side { height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); align-items: center; }
+  .side a { min-width: 48px; min-height: 48px; justify-content: center; border-radius: 14px; }
+  .side svg { width: 24px; height: 24px; }
+  main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
+/* Shorts: usuario y me gusta en las miniaturas. */
+.caption { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; }
+.by { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.by .avatar { width: 22px; height: 22px; font-size: 11px; }
+.by .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .reel { position: relative; margin: -12px -12px 0; }
+  .reel .player.vertical { aspect-ratio: auto; width: 100%; max-height: none; height: calc(100dvh - 116px - env(safe-area-inset-bottom)); border-radius: 0; }
+  /* 64px desde abajo: deja libres los controles del video. */
+  .reel .author { position: absolute; left: 12px; right: 76px; bottom: 64px; flex-wrap: nowrap; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  .reel .author .muted { color: #fff; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .reel .react { position: absolute; right: 8px; bottom: 64px; flex-direction: column; gap: 10px; }
+  .reel .react button { flex-direction: column; width: 52px; min-height: 52px; padding: 6px 0; border-radius: 26px; background: rgba(23,18,28,.6); color: #fff; font-size: 12px; }
+  .reel .react button[aria-pressed=true] { background: var(--fu); color: var(--ink); }
+  .reel .react .ico { margin: 0; font-size: 20px; line-height: 1.2; }
+  .reel .react .lbl { display: none; }
+  #comentarios { scroll-margin-top: 64px; }
+}

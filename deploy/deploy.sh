@@ -8,4 +8,4 @@ mkdir "$OUT/site"
 cp deploy/Dockerfile deploy/Caddyfile "$OUT/"
 (cd ../web && cp -r index.html inicio.html site.js styles.css logo.svg coin.svg fotos monedas "$OUT/site/")
 cp -r dist "$OUT/site/app"
-railway up "$OUT" --path-as-root --ci --project ad9559cb-abf2-4d27-8532-d6b6a6ff2413 --environment production --service ventigo-web
+railway up "$OUT" --path-as-root --ci --project 47a19473-5777-43bb-8caf-8e4edc9005c8 --environment production --service ventigo-web

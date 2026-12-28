@@ -1,7 +1,7 @@
 // Piezas visibles que usan todas las pantallas.
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { api, safe, toast } from './core.js';
+import { api, safe, sized, toast } from './core.js';
 
 /** rev sube al guardar, entrar o salir: las pantallas vuelven a pedir sus datos sin borrarse. */
 export const AppContext = createContext({ rev: 0, reload: () => {} });
@@ -61,7 +61,7 @@ const SHAPES = {
   bag: () => <>{title}{boxes(2, 180)}</>,
   form: () => <>{boxes(3, 150)}</>,
   studio: () => <>{title}{boxes(3, 110)}</>,
-  communities: () => <>{title}{wide}</>,
+  communities: () => <>{title}{boxes(4, 112)}</>,
   community: () => <>{title}<Bone w="60%" />{boxes(3, 130)}</>,
   stats: () => <>{title}{stats}{table}</>,
   notices: () => <>{title}{boxes(5, 68)}</>,
@@ -119,8 +119,9 @@ export const Select = ({ label, options, ...props }) => (
   <label>{label}<select {...props}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
 );
 
-export const Img = ({ url, className, alt = '' }) => (safe(url)
-  ? <img src={url} className={className} alt={alt} loading="lazy" />
+// `eager`: solo para lo que se ve al abrir la pantalla (cargarlo «lazy» lo retrasa).
+export const Img = ({ url, className, alt = '', w, eager }) => (safe(url)
+  ? <img src={sized(url, w)} className={className} alt={alt} decoding="async" loading={eager ? 'eager' : 'lazy'} />
   : <span className={className} role={alt ? 'img' : undefined} aria-label={alt || undefined} />);
 export const Avatar = ({ user }) => (safe(user?.avatarUrl)
   ? <Img url={user.avatarUrl} className="avatar" />

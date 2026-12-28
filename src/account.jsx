@@ -788,8 +788,18 @@ function Broadcast({ open, detail, catalog }) {
 
 // ───── Comunidades ─────
 const members = (n) => `${n} ${n === 1 ? 'miembro' : 'miembros'}`;
-const CommunityCard = ({ c }) => (
-  <Link className="card" to={'/c/' + c.slug}><div className="thumb"><Img url={c.coverUrl} /></div><b>{c.name}</b><span className="muted">{members(c.memberCount)}, {c.price ? soles(c.price) + ' al mes' : 'gratis'}</span></Link>
+// Sin portada, la inicial sobre un color de la marca (según el id, para que no salgan todas iguales).
+const CommunityCard = ({ c, eager }) => (
+  <Link className="card community" to={'/c/' + c.slug}>
+    <div className={'thumb square tone' + ([...c.id].reduce((n, x) => n + x.charCodeAt(0), 0) % 3)}>
+      {c.coverUrl ? <Img url={c.coverUrl} w={240} eager={eager} /> : <span aria-hidden="true">{c.name[0]?.toUpperCase()}</span>}
+    </div>
+    <div className="grow">
+      <b>{c.name}</b>
+      {c.description && <p className="muted">{c.description}</p>}
+      <span className="pill">{c.price ? soles(c.price) + ' al mes' : 'Gratis'}</span> <span className="muted">{members(c.memberCount)}</span>
+    </div>
+  </Link>
 );
 
 export function Communities() {
@@ -800,9 +810,9 @@ export function Communities() {
   return (
     <>
       <h1>Comunidades</h1>
-      {own.length > 0 && <><h2>Tus comunidades</h2><div className="grid">{own.map((c) => <CommunityCard key={c.id} c={c} />)}</div></>}
+      {own.length > 0 && <><h2>Tus comunidades</h2><div className="grid communities">{own.map((c) => <CommunityCard key={c.id} c={c} eager />)}</div></>}
       <h2>Descubrir</h2>
-      {all.length ? <div className="grid">{all.map((c) => <CommunityCard key={c.id} c={c} />)}</div> : <Empty text="Todavía no hay comunidades." />}
+      {all.length ? <div className="grid communities">{all.map((c, i) => <CommunityCard key={c.id} c={c} eager={i < 4} />)}</div> : <Empty text="Todavía no hay comunidades." />}
     </>
   );
 }

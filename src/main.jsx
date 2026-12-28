@@ -1,13 +1,16 @@
 // Arranque, menú y rutas.
-import { Component, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import './app.css';
 import { api, cleanPath, session } from './core.js';
-import { AppContext, Avatar, useApp } from './ui.jsx';
+import { AppContext, Avatar, Skeleton, useApp } from './ui.jsx';
 import { animate } from './motion.js';
 import * as buyer from './buyer.jsx';
-import * as account from './account.jsx';
+
+// Las pantallas de cuenta se descargan al abrirlas: quien solo mira la tienda no carga ese código.
+const account = Object.fromEntries(['Profile', 'MyStore', 'Studio', 'Communities', 'Community', 'Ads', 'Earnings', 'Saved', 'Notices', 'Chats', 'CreateLive', 'NewShort', 'LoginModal']
+  .map((name) => [name, lazy(() => import('./account.jsx').then((m) => ({ default: m[name] })))]));
 
 const ICONS = {
   Inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -38,7 +41,8 @@ const Icon = ({ d }) => (
 function Followed({ path }) {
   const { rev } = useApp();
   const [lives, setLives] = useState([]);
-  useEffect(() => { api('/lives').then((l) => setLives(l.slice(0, 6)), () => {}); }, [path, rev]);
+  // En el celular esta lista no se ve: ni se pide.
+  useEffect(() => { if (!matchMedia('(max-width: 760px)').matches) api('/lives').then((l) => setLives(l.slice(0, 6)), () => {}); }, [path, rev]);
   return (
     <div className="followed stack">
       {lives.length > 0 && <h3>En vivo</h3>}
@@ -53,7 +57,7 @@ function Header() {
     <header className="top">
       <Link className="brand" to="/" aria-label="Ventigo, inicio"><img src={import.meta.env.BASE_URL + 'logo.svg'} alt="" width="26" height="26" /><span>venti<b>go</b></span></Link>
       <form id="search" role="search" onSubmit={(e) => { e.preventDefault(); go('/explorar?q=' + encodeURIComponent(e.target.q.value.trim())); }}>
-        <input name="q" type="search" placeholder="Buscar tiendas, productos o personas" aria-label="Buscar" />
+        <input name="q" type="search" placeholder="Buscar" aria-label="Buscar" />
       </form>
       <div id="account" className="row">
         {session.access
@@ -130,19 +134,23 @@ function Shell() {
         <main id="main" tabIndex={-1}>
           <div className="stack" style={{ gap: 16 }}>
             <Boundary key={page}>
-              <Routes location={shown}>
-                {ROUTES.map(([path, View]) => <Route key={path} path={path} element={<View key={viewKey} />} />)}
-                <Route path="*" element={<buyer.Home key={viewKey} />} />
-              </Routes>
+              <Suspense fallback={<Skeleton />}>
+                <Routes location={shown}>
+                  {ROUTES.map(([path, View]) => <Route key={path} path={path} element={<View key={viewKey} />} />)}
+                  <Route path="*" element={<buyer.Home key={viewKey} />} />
+                </Routes>
+              </Suspense>
             </Boundary>
           </div>
         </main>
       </div>
+      <Boundary><Suspense fallback={null}>
       {creating && !blocked && <account.CreateLive key="crear" onClose={() => go(behind.current.pathname + behind.current.search, { replace: true })} />}
       {uploading && !blocked && <account.NewShort key="subir" onClose={() => go(behind.current.pathname + behind.current.search, { replace: true })} />}
       {entering && !session.access && (
         <account.LoginModal onClose={() => { if (session.access) reload(); go(behind.current.pathname + behind.current.search, { replace: true }); }} />
       )}
+      </Suspense></Boundary>
     </AppContext.Provider>
   );
 }
