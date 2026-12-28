@@ -5,7 +5,12 @@ redir /terminos https://redsocialmarketplacebackednd-production.up.railway.app/l
 redir /privacidad https://redsocialmarketplacebackednd-production.up.railway.app/legal/privacidad 301
 redir /reclamaciones https://redsocialmarketplacebackednd-production.up.railway.app/legal/reclamaciones 301
 redir /app /app/ 301
-header /app/* Cache-Control no-cache
+# La página se vuelve a pedir siempre; los compilados no (si las dos reglas los alcanzan, gana «no-cache»).
+@page {
+	path /app/*
+	not path /app/assets/*
+}
+header @page Cache-Control no-cache
 # Los archivos compilados llevan el contenido en el nombre: el navegador puede guardarlos un año.
 header /app/assets/* Cache-Control "public, max-age=31536000, immutable"
 # Que nadie meta la web dentro de otra página para robar clics.
