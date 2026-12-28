@@ -1,0 +1,15 @@
+:{$PORT:8080}
+root * /srv
+encode gzip
+redir /terminos https://redsocialmarketplacebackednd-production.up.railway.app/legal/terminos 301
+redir /privacidad https://redsocialmarketplacebackednd-production.up.railway.app/legal/privacidad 301
+redir /reclamaciones https://redsocialmarketplacebackednd-production.up.railway.app/legal/reclamaciones 301
+redir /app /app/ 301
+header /app/* Cache-Control no-cache
+handle /app/* {
+	try_files {path} /app/index.html
+	file_server
+}
+handle {
+	file_server
+}
