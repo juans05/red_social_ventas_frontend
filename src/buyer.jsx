@@ -337,11 +337,19 @@ function ShortView({ v, comments, focus }) {
   const [open, setOpen] = useState(() => (focus && comments[0] ? { [comments[0].id]: true } : {})); // hilos con todas las respuestas a la vista
   const author = (c) => (c.user || c.author)?.username;
   const comment = (c) => (
-    <div key={c.id} className={c.id === focus ? 'row card' : 'row'} ref={c.id === focus ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}><Avatar user={c.user || c.author} /><div className="grow">
-      <b>@{author(c)}</b><div>{c.replyTo && <span className="muted">@{c.replyTo} </span>}{c.body}</div>
+    <div key={c.id} className={c.id === focus ? 'comment focused' : 'comment'}><Avatar user={c.user || c.author} /><div className="grow">
+      <div className="bubble-text"><b>@{author(c)}</b><div>{c.replyTo && <span className="muted">@{c.replyTo} </span>}{c.body}</div></div>
       {!v.commentsOff && <button type="button" className="link" onClick={() => (session.access ? setTo(c) : go('/entrar'))}>Responder</button>}
     </div></div>
   );
+  // En el celular los comentarios suben en un panel sobre el video, como en Facebook; en computadora van al lado.
+  const panel = useRef(null);
+  const showComments = () => (matchMedia('(max-width: 760px)').matches ? panel.current.showPopover() : panel.current.scrollIntoView({ behavior: 'smooth' }));
+  useEffect(() => { // viene de un aviso: se abre y muestra ese comentario
+    if (!focus) return;
+    showComments();
+    panel.current.querySelector('.focused')?.scrollIntoView({ block: 'nearest' });
+  }, []);
   return (
     <div className="watch">
       <div className="stack">
@@ -354,7 +362,7 @@ function ShortView({ v, comments, focus }) {
           </div>
           <Reactions target="video" id={v.id} initial={{ liked: v.likedByMe, likes: v.likeCount }} url={`${ORIGIN}/v/${v.id}`}
             onShare={() => api(`/videos/${v.id}/share`, { body: {} }).catch(() => {})}>
-            {!v.commentsOff && <button type="button" aria-label="Ver comentarios" onClick={() => document.getElementById('comentarios').scrollIntoView({ behavior: 'smooth' })}><span className="ico" aria-hidden="true">💬</span><span className="num">{v.commentCount ?? list.length}</span></button>}
+            {!v.commentsOff && <button type="button" aria-label="Ver comentarios" onClick={showComments}><span className="ico" aria-hidden="true">💬</span><span className="num">{v.commentCount ?? list.length}</span></button>}
           </Reactions>
         </div>
         {(v.products || []).map((p) => (
@@ -364,8 +372,12 @@ function ShortView({ v, comments, focus }) {
           </div></div>
         ))}
       </div>
-      <aside className="chat" id="comentarios">
-        <h3>Comentarios</h3>
+      <dialog className="chat comments" popover="auto" ref={panel} aria-labelledby="comentarios-titulo">
+        <div className="row comments-head">
+          <h3 id="comentarios-titulo" className="grow">Comentarios</h3>
+          <button type="button" className="close" aria-label="Cerrar comentarios" onClick={() => panel.current.hidePopover()}>✕</button>
+        </div>
+        <div className="errors" />
         <div className="lines"><div className="stack">
           {list.map((c) => {
             const replies = c.replies || [], shown = open[c.id] ? replies : replies.slice(0, 1);
@@ -383,7 +395,7 @@ function ShortView({ v, comments, focus }) {
         {v.commentsOff ? <p className="muted">Los comentarios están desactivados.</p> : (
           <>
             {to && <Replying who={author(to)} cancel={() => setTo(null)} />}
-            <Form className="" submit={to ? 'Responder' : 'Comentar'} onSubmit={async (d, f) => {
+            <Form className="compose" submit={to ? 'Responder' : 'Comentar'} onSubmit={async (d, f) => {
               const c = await api(`/videos/${v.id}/comments`, { body: { ...d, ...(to && { replyToId: to.id }) } });
               if (c.parentId) {
                 setList((l) => l.map((x) => (x.id === c.parentId ? { ...x, replies: [...(x.replies || []), c] } : x)));
@@ -394,7 +406,7 @@ function ShortView({ v, comments, focus }) {
             }}><input name="body" placeholder={to ? 'Escribe tu respuesta' : 'Escribe un comentario'} aria-label="Comentario" required maxLength={500} /></Form>
           </>
         )}
-      </aside>
+      </dialog>
     </div>
   );
 }

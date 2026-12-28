@@ -449,6 +449,15 @@ body:has(.uploader[open]) { overflow: hidden; }
   main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
+/* Comentarios de un video: burbujas como en Facebook. */
+dialog.comments { color: var(--ink); margin: 0; width: auto; }
+.comments-head .close { display: none; }
+.comment { display: flex; gap: 8px; align-items: flex-start; }
+.bubble-text { display: inline-block; max-width: 100%; padding: 8px 12px; border-radius: 18px; background: var(--paper); overflow-wrap: anywhere; }
+.comment.focused .bubble-text { box-shadow: 0 0 0 2px var(--fu); }
+.comment .link { display: block; margin-left: 12px; }
+@media (max-width: 760px) { .bubble-text { background: var(--tint); } }
+
 /* Shorts: usuario y me gusta en las miniaturas. */
 .caption { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; }
 .by { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--muted); }
@@ -466,7 +475,18 @@ body:has(.uploader[open]) { overflow: hidden; }
   .reel .react button[aria-pressed=true] { background: var(--fu); color: var(--ink); }
   .reel .react .ico { margin: 0; font-size: 20px; line-height: 1.2; }
   .reel .react .lbl { display: none; }
-  #comentarios { scroll-margin-top: 64px; }
+  /* Panel de comentarios: sube desde abajo y deja ver parte del video. */
+  .watch .chat.comments { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; height: 72dvh; max-height: none; margin: 0; padding: 0 0 env(safe-area-inset-bottom); gap: 0; border: 0; border-radius: 18px 18px 0 0; background: var(--paper); transition: translate .22s ease-out; }
+  .chat.comments:not(:popover-open) { display: none; }
+  @starting-style { .chat.comments:popover-open { translate: 0 100%; } }
+  .chat.comments::backdrop { background: rgba(23,18,28,.45); overflow: hidden; overscroll-behavior: contain; }
+  .comments-head { flex-wrap: nowrap; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); }
+  .comments-head .close { display: inline-flex; width: 44px; min-height: 44px; padding: 0; }
+  .comments .lines { padding: 12px 14px; overscroll-behavior: contain; }
+  .comments .errors, .comments > .replying, .comments > p { padding: 4px 14px; margin: 0; }
+  .comments .compose { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .comments .compose input { flex: 1; min-width: 0; border-radius: 99px; background: var(--tint); border-color: transparent; }
+  .comments .compose button { flex: none; }
 }
 
 /* Autor y me gusta, llamativos: aro y corazón fucsia. */

@@ -52,7 +52,7 @@ export async function api(path, { method, body, retried } = {}) {
 export function toast(text) {
   const p = document.createElement('p');
   p.textContent = text;
-  (document.querySelector('dialog[open] .errors') || document.getElementById('toast')).append(p);
+  (document.querySelector('dialog[open] .errors, :popover-open .errors') || document.getElementById('toast')).append(p);
   setTimeout(() => p.remove(), 4500);
 }
 
