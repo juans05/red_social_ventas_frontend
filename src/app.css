@@ -468,3 +468,23 @@ body:has(.uploader[open]) { overflow: hidden; }
   .reel .react .lbl { display: none; }
   #comentarios { scroll-margin-top: 64px; }
 }
+
+/* Autor y me gusta, llamativos: aro y corazón fucsia. */
+.by { margin-top: 8px; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.by .avatar, .reel .author .avatar { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--fu); }
+.by .avatar { width: 30px; height: 30px; margin-left: 4px; font-size: 13px; }
+.likes { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.likes i { font-style: normal; font-size: 15px; color: var(--fu-dark); }
+
+@media (max-width: 760px) {
+  .reel .author { gap: 14px; left: 16px; font-size: 16px; }
+  .reel .author .avatar { width: 48px; height: 48px; font-size: 20px; }
+  .reel .author b { font-size: 17px; font-weight: 800; }
+  .reel .react { gap: 12px; }
+  .reel .react button { width: 58px; min-height: 58px; border-radius: 29px; font-size: 13px; font-weight: 800; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  .reel .react .ico { font-size: 26px; }
+  .reel .react button[aria-label="Me gusta"] { background: var(--paper); color: var(--ink); }
+  .reel .react button[aria-label="Me gusta"] .ico { color: var(--fu); }
+  .reel .react button[aria-label="Me gusta"][aria-pressed=true] { background: var(--fu); }
+  .reel .react button[aria-label="Me gusta"][aria-pressed=true] .ico { color: #fff; }
+}

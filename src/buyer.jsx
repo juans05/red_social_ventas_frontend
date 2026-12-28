@@ -51,11 +51,12 @@ const LiveBubble = ({ l }) => (
 
 export const VideoCard = ({ v }) => (
   <Link to={'/short/' + v.id}>
-    <div className="thumb tall"><Img url={v.thumbnailUrl} alt={v.caption || 'Short'} />{v.viewCount != null && <span className="tag bl">{v.viewCount} vistas</span>}</div>
+    <div className="thumb tall"><Img url={v.thumbnailUrl} alt={v.caption || 'Short'} />{v.viewCount != null && <span className="tag bl">{v.viewCount} vistas</span>}
+      {!v.hideLikes && v.likeCount != null && <span className="likes" aria-label={`${v.likeCount} me gusta`}><i aria-hidden="true">♥</i> {v.likeCount}</span>}
+    </div>
     {v.caption && <div className="caption">{v.caption}</div>}
     <div className="by">
       <Avatar user={v.owner} /><span className="grow">@{v.owner?.username}</span>
-      {!v.hideLikes && v.likeCount != null && <span aria-label={`${v.likeCount} me gusta`}>♥ {v.likeCount}</span>}
     </div>
   </Link>
 );
