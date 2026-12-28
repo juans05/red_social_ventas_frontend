@@ -255,12 +255,13 @@ button.link.reply { margin-left: 8px; }
 .react .ico { display: inline-block; margin-right: 6px; animation: hello .8s ease-in-out 1s 2; }
 .react button { position: relative; transition: transform .15s; }
 .react button:active { transform: scale(.92); }
-.react button[aria-pressed=true] { background: var(--fu); color: var(--ink); animation: pop .45s ease-out; }
+.react .ico svg { display: block; }
+.react button[aria-pressed=true] { animation: pop .45s ease-out; }
+.react button[aria-pressed=true] .ico { color: var(--fu); }
+.react button[aria-pressed=true] svg { fill: currentColor; }
 .react button[aria-pressed=true] .ico { animation: pop .6s ease-out; }
-.react button[aria-pressed=true]::after { content: attr(data-ico); position: absolute; left: 18px; top: 4px; pointer-events: none; opacity: 0; animation: fly .8s ease-out; }
 @keyframes hello { 20%, 60% { transform: scale(1.35) rotate(-10deg); } 40%, 80% { transform: scale(1) rotate(8deg); } }
 @keyframes pop { 40% { transform: scale(1.18); } 70% { transform: scale(.95); } }
-@keyframes fly { from { opacity: 1; } to { opacity: 0; transform: translateY(-36px) scale(1.8); } }
 @media (prefers-reduced-motion: reduce) { .react *, .react button::after { animation: none !important; transition: none; } }
 
 /* Crear emisión: asistente oscuro, como el de YouTube. */
@@ -472,8 +473,7 @@ dialog.comments { color: var(--ink); margin: 0; width: auto; }
   .reel .author .muted { color: #fff; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .reel .react { position: absolute; right: 8px; bottom: 64px; flex-direction: column; gap: 10px; }
   .reel .react button { flex-direction: column; width: 52px; min-height: 52px; padding: 6px 0; border-radius: 26px; background: rgba(23,18,28,.6); color: #fff; font-size: 12px; }
-  .reel .react button[aria-pressed=true] { background: var(--fu); color: var(--ink); }
-  .reel .react .ico { margin: 0; font-size: 20px; line-height: 1.2; }
+  .reel .react .ico { margin: 0; }
   .reel .react .lbl { display: none; }
   /* Panel de comentarios: sube desde abajo y deja ver parte del video. */
   .watch .chat.comments { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; height: 72dvh; max-height: none; margin: 0; padding: 0 0 env(safe-area-inset-bottom); gap: 0; border: 0; border-radius: 18px 18px 0 0; background: var(--paper); transition: translate .22s ease-out; }
@@ -500,11 +500,7 @@ dialog.comments { color: var(--ink); margin: 0; width: auto; }
   .reel .author { gap: 14px; left: 16px; font-size: 16px; }
   .reel .author .avatar { width: 48px; height: 48px; font-size: 20px; }
   .reel .author b { font-size: 17px; font-weight: 800; }
-  .reel .react { gap: 12px; }
-  .reel .react button { width: 58px; min-height: 58px; border-radius: 29px; font-size: 13px; font-weight: 800; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
-  .reel .react .ico { font-size: 26px; }
-  .reel .react button[aria-label="Me gusta"] { background: var(--paper); color: var(--ink); }
-  .reel .react button[aria-label="Me gusta"] .ico { color: var(--fu); }
-  .reel .react button[aria-label="Me gusta"][aria-pressed=true] { background: var(--fu); }
-  .reel .react button[aria-label="Me gusta"][aria-pressed=true] .ico { color: #fff; }
+  .reel .react { gap: 8px; }
+  .reel .react button { width: 44px; min-height: 44px; padding: 3px 0; border-radius: 22px; font-size: 11px; font-weight: 800; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
+  .reel .react .ico svg { width: 22px; height: 22px; }
 }

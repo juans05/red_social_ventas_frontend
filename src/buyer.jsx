@@ -18,25 +18,39 @@ const copy = async (text) => { await navigator.clipboard.writeText(text); toast(
 const Share = ({ url }) => <Btn onClick={() => copy(url || location.href)}>Compartir</Btn>;
 
 /** Me gusta, No me gusta, Compartir y Guardar de un short o un producto. */
+// Iconos de un solo color (el del texto); al marcarlos se pintan por dentro.
+const ICON = {
+  like: 'M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z',
+  dislike: 'M7 14V3H3v11zm0 0 4 8a2.5 2.5 0 0 0 2.5-2.5V16H19a2 2 0 0 0 2-2.3l-1.3-9A2 2 0 0 0 17.7 3H7',
+  share: 'M14 9V4l8 8-8 8v-5c-7 0-10 2-12 5 0-8 4-11 12-11z',
+  comment: 'M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z',
+  save: 'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z',
+};
+const Ico = ({ name }) => (
+  <span className="ico" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[name]} /></svg>
+  </span>
+);
+
 function Reactions({ target, id, initial, url, onShare, save = true, children }) {
   const go = useNavigate();
   const [m, setM] = useState({ liked: false, disliked: false, saved: false, likes: null, ...initial });
   // En los videos el total no viene aquí: se ajusta con mi propio cambio.
   const merge = (r) => setM((old) => ({ ...r, likes: r.likes ?? (old.likes == null ? null : old.likes + r.liked - old.liked) }));
   useEffect(() => { api(`/marks/${target}/${id}`).then((r) => setM((old) => ({ ...r, likes: r.likes ?? old.likes })), () => {}); }, [target, id]);
-  const toggle = (kind, field, label, ico, text) => (
-    <Btn className={m[field] ? 'primary' : ''} aria-label={label} aria-pressed={m[field]} data-ico={ico} onClick={async () => {
+  const toggle = (kind, field, label, text) => (
+    <Btn aria-label={label} aria-pressed={m[field]} onClick={async () => {
       if (!session.access) return void go('/entrar');
       merge(await api(`/marks/${target}/${id}/${kind}`, { method: m[field] ? 'DELETE' : 'PUT' }));
-    }}><span className="ico" aria-hidden="true">{ico}</span><span className={typeof text === 'number' ? 'num' : 'lbl'}>{text}</span></Btn>
+    }}><Ico name={kind} /><span className={typeof text === 'number' ? 'num' : 'lbl'}>{text}</span></Btn>
   );
   return (
     <div className="row react">
-      {toggle('like', 'liked', 'Me gusta', '♥', m.likes ?? 'Me gusta')}
-      {toggle('dislike', 'disliked', 'No me gusta', '👎', 'No me gusta')}
-      <Btn aria-label="Compartir" onClick={async () => { await copy(url || location.href); onShare?.(); }}><span className="ico" aria-hidden="true">↗</span><span className="lbl">Compartir</span></Btn>
+      {toggle('like', 'liked', 'Me gusta', m.likes ?? 'Me gusta')}
+      {toggle('dislike', 'disliked', 'No me gusta', 'No me gusta')}
+      <Btn aria-label="Compartir" onClick={async () => { await copy(url || location.href); onShare?.(); }}><Ico name="share" /><span className="lbl">Compartir</span></Btn>
       {children}
-      {save && toggle('save', 'saved', 'Guardar', '🔖', m.saved ? 'Guardado' : 'Guardar')}
+      {save && toggle('save', 'saved', 'Guardar', m.saved ? 'Guardado' : 'Guardar')}
     </div>
   );
 }
@@ -362,7 +376,7 @@ function ShortView({ v, comments, focus }) {
           </div>
           <Reactions target="video" id={v.id} initial={{ liked: v.likedByMe, likes: v.likeCount }} url={`${ORIGIN}/v/${v.id}`}
             onShare={() => api(`/videos/${v.id}/share`, { body: {} }).catch(() => {})}>
-            {!v.commentsOff && <button type="button" aria-label="Ver comentarios" onClick={showComments}><span className="ico" aria-hidden="true">💬</span><span className="num">{v.commentCount ?? list.length}</span></button>}
+            {!v.commentsOff && <button type="button" aria-label="Ver comentarios" onClick={showComments}><Ico name="comment" /><span className="num">{v.commentCount ?? list.length}</span></button>}
           </Reactions>
         </div>
         {(v.products || []).map((p) => (
