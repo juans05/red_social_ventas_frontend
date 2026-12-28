@@ -6,6 +6,9 @@ redir /privacidad https://redsocialmarketplacebackednd-production.up.railway.app
 redir /reclamaciones https://redsocialmarketplacebackednd-production.up.railway.app/legal/reclamaciones 301
 redir /app /app/ 301
 header /app/* Cache-Control no-cache
+# Que nadie meta la web dentro de otra página para robar clics.
+header X-Frame-Options DENY
+header Content-Security-Policy "frame-ancestors 'none'"
 handle /app/* {
 	try_files {path} /app/index.html
 	file_server

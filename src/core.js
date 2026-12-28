@@ -18,8 +18,12 @@ export const session = {
   clear() { for (const k of ['vg_access', 'vg_refresh', 'vg_user', 'vg_store']) localStorage.removeItem(k); },
 };
 
+// Los ids vienen de la dirección de la página: un enlace con «..%2F» haría que el pedido (con la sesión) vaya a otra ruta.
+export const crooked = (path) => /\\|(^|\/)(\.|%2e){1,2}(\/|#|$)/i.test(path.split('?')[0]);
+export const cleanPath = (pathname) => /^[\w./-]*$/.test(pathname);
 let refreshing;
 export async function api(path, { method, body, retried } = {}) {
+  if (crooked(path)) throw new Error('Ese enlace no es válido.');
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (session.access) headers.Authorization = 'Bearer ' + session.access;

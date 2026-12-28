@@ -5,7 +5,7 @@ const store = new Map();
 let asked = 0;
 globalThis.dispatchEvent = (e) => { if (e.type === 'vg:entrar') asked++; };
 globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-const { api, session, soles, query, daysLabel, openNow, chatDraft, liveTag } = await import('./src/core.js');
+const { api, session, soles, query, daysLabel, openNow, chatDraft, liveTag, crooked, cleanPath } = await import('./src/core.js');
 
 // Horario de tienda en hora de Lima (15:00 UTC = 10 am) y mensaje que llega escrito al chat.
 assert.equal(daysLabel([2, 0, 1, 3, 4, 5]), 'Lun a sáb');
@@ -41,4 +41,11 @@ assert.equal(liveTag(started(30), 1_000_000_000), '');
 assert.equal(liveTag(started(48), 1_000_000_000), 'Canal · 48 min');
 assert.equal(liveTag(started(130), 1_000_000_000), 'Canal · 2 h 10 min');
 assert.equal(liveTag({ ...started(130), store: { name: 'X' } }, 1_000_000_000), 'Tienda');
+// Un id con «..» no puede desviar el pedido a otra ruta.
+for (const bad of ['/lives/../auth/logout/token', '/orders/%2e%2E/x', '/products/..', '/lives/a\\b']) await assert.rejects(api(bad), /enlace no es válido/);
+assert.equal(crooked('/products?q=../x'), false);
+assert.equal(crooked('/t/mi.tienda..2'), false);
+// Solo direcciones limpias: las de la app pasan, las codificadas no.
+for (const ok of ['/', '/p/cm5abc123', '/t/mi-tienda-a1b2c3', '/u/ana.p_1', '/crear-live']) assert.equal(cleanPath(ok), true);
+for (const bad of ['/p/..%2F..%2Fauth', '/live/a%3Fx', '/p/a%23', '/p/a%5Cb']) assert.equal(cleanPath(bad), false);
 console.log('web app: ok');

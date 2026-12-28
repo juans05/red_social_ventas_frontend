@@ -3,7 +3,7 @@ import { Component, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import './app.css';
-import { api, session } from './core.js';
+import { api, cleanPath, session } from './core.js';
 import { AppContext, Avatar, useApp } from './ui.jsx';
 import { animate } from './motion.js';
 import * as buyer from './buyer.jsx';
@@ -111,6 +111,8 @@ function Shell() {
   const viewKey = page + (session.access ? ' u' : '');
   useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
+  // Ids, tiendas y usuarios solo usan letras, números, «.», «_» y «-»: cualquier otra dirección no existe.
+  if (!cleanPath(location.pathname)) return <Navigate to="/" replace />;
   if (blocked) return <Navigate to="/entrar" replace />;
 
   return (
