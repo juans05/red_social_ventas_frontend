@@ -504,3 +504,86 @@ dialog.comments { color: var(--ink); margin: 0; width: auto; }
   .reel .react button { width: 44px; min-height: 44px; padding: 3px 0; border-radius: 22px; font-size: 11px; font-weight: 800; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
   .reel .react .ico svg { width: 22px; height: 22px; }
 }
+
+/* Barra del celular, propia de Ventigo: cápsula oscura, la pantalla actual en una píldora fucsia y Crear aparte, a un lado. */
+.quick, .side .create, .side .guest { display: none; }
+.side .avatar { width: 20px; height: 20px; font-size: 11px; }
+@media (max-width: 760px) {
+  .side { left: 12px; right: 82px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 58px; padding: 0 6px; border: 0; border-radius: 20px; background: var(--ink); color: #fff; overflow: visible; box-shadow: 0 10px 28px rgba(23,18,28,.28); }
+  .side a[aria-label="Explorar"], .side a[aria-label="Bolsa"], .side a[aria-label="Mi tienda"], .side a[aria-label="Chat"], .side a[aria-label="Avisos"] { display: none; }
+  .side a[aria-label="Inicio"] { order: 1; }
+  .side a[aria-label="Tienda"] { order: 2; }
+  .side .create { order: 3; }
+  .side a[aria-label="Comunidades"] { order: 4; }
+  .side a[aria-label="Perfil"] { order: 5; }
+  .side a { min-width: 46px; min-height: 44px; border-radius: 14px; transition: min-width .2s ease-out, background-color .2s; }
+  .side a:hover { background: transparent; }
+  .side a[aria-current] { min-width: 68px; background: var(--fu); color: var(--ink); }
+  .side a[aria-current] svg { color: var(--ink); fill: none; stroke-width: 2.6; }
+  .side a[aria-current] .avatar { box-shadow: 0 0 0 2px var(--ink); }
+  .side .guest { display: flex; }
+  .side a span.avatar { display: inline-flex; width: 28px; height: 28px; font-size: 13px; background: #fff; color: var(--ink); }
+  .side .create { display: flex; align-items: center; justify-content: center; position: absolute; left: calc(100% + 10px); top: 0; width: 58px; height: 58px; min-width: 0; padding: 0; border: 0; border-radius: 20px 20px 20px 6px; background: var(--ye); color: var(--ink); font: 500 30px/1 Inter, sans-serif; box-shadow: 0 10px 28px rgba(23,18,28,.22); }
+  .side .create:hover { background: var(--ye); }
+  #account > button, #account > a[aria-label="Mi perfil"] { display: none; }
+  .quick { display: flex; }
+  .quick a { display: grid; place-items: center; width: 40px; height: 44px; }
+  .quick svg { width: 22px; height: 22px; }
+  .top { gap: 6px; }
+  #crear { inset: auto 24px calc(90px + env(safe-area-inset-bottom)) 24px; }
+  main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  #toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .reel .player.vertical { height: calc(100dvh - 138px - env(safe-area-inset-bottom)); }
+  .inbox { margin: -12px -12px calc(-96px - env(safe-area-inset-bottom)); height: calc(100dvh - 136px - env(safe-area-inset-bottom)); }
+}
+
+/* ===== Sistema visual: cuadrícula de 8 puntos, escala tipográfica (razón 1.25), vidrio en capas y luz ambiental. ===== */
+:root {
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px;
+  --t1: .75rem; --t2: .875rem; --t3: 1rem; --t4: 1.25rem; --t5: 1.5625rem; --t6: 1.9531rem;
+  --glass: color-mix(in srgb, var(--paper) 72%, transparent);
+  --glass-dark: color-mix(in srgb, var(--ink) 74%, transparent);
+  --blur: blur(18px) saturate(1.8);
+}
+body { font-size: var(--t2); line-height: 1.5; }
+h1 { font-size: var(--t6); } h2 { font-size: var(--t4); } h3 { font-size: var(--t3); }
+h1, h2 { text-wrap: balance; }
+main { padding: var(--s4); gap: var(--s4); }
+.grid { gap: var(--s5) var(--s3); }
+.grid.communities { gap: var(--s2); }
+.card { padding: var(--s3); gap: var(--s2); }
+.price { font-size: var(--t4); line-height: 1.2; }
+.price.big { font-size: var(--t6); }
+.muted, .by { font-size: var(--t1); }
+p.muted, .empty { font-size: var(--t2); }
+
+/* Luz ambiental: el fondo toma los colores de la foto y la foto se ve completa. */
+.amb { isolation: isolate; }
+.amb::before { content: ''; position: absolute; inset: -24px; z-index: -1; background: var(--amb, none) center / cover; filter: blur(24px) saturate(1.7); }
+.thumb.amb img, .gallery > .thumb.amb img { object-fit: contain; }
+a.card > .thumb.square { aspect-ratio: 4 / 5; }
+a.card:has(> .thumb.square) > .price { margin-top: var(--s2); }
+a.card:has(> .thumb.square) > b { margin-top: 0; font-weight: 500; }
+a.card:has(> .thumb.square) > .muted { font-size: var(--t1); }
+
+/* Vidrio en capas: la cabecera y la barra flotan sobre el contenido; las etiquetas, sobre la foto. */
+.top { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border-bottom-color: color-mix(in srgb, var(--ink) 8%, transparent); }
+.tag { background: color-mix(in srgb, var(--ink) 52%, transparent); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.tag.live { background: var(--fu); }
+.likes, .tag.money { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+#crear { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+@media (max-width: 760px) {
+  main { padding: var(--s3) var(--s3) calc(96px + env(safe-area-inset-bottom)); }
+  .grid { gap: var(--s4) var(--s2); }
+  .side { background: var(--glass-dark); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 8px 32px rgba(23,18,28,.28); }
+  .reel { margin: calc(-1 * var(--s3)) calc(-1 * var(--s3)) 0; }
+  .reel .react button { background: color-mix(in srgb, var(--ink) 45%, transparent); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .inbox { margin: calc(-1 * var(--s3)) calc(-1 * var(--s3)) calc(-96px - env(safe-area-inset-bottom)); }
+}
+/* Quien pide menos transparencia ve superficies sólidas. */
+@media (prefers-reduced-transparency: reduce) {
+  .top, #crear, .likes, .tag.money { background: var(--paper); backdrop-filter: none; }
+  .side, .tag, .reel .react button { backdrop-filter: none; }
+  .tag:not(.live, .money) { background: var(--ink); }
+  @media (max-width: 760px) { .side { background: var(--ink); } }
+}

@@ -57,8 +57,13 @@ function Header() {
     <header className="top">
       <Link className="brand" to="/" aria-label="Ventigo, inicio"><img src={import.meta.env.BASE_URL + 'logo.svg'} alt="" width="26" height="26" /><span>venti<b>go</b></span></Link>
       <form id="search" role="search" onSubmit={(e) => { e.preventDefault(); go('/explorar?q=' + encodeURIComponent(e.target.q.value.trim())); }}>
-        <input name="q" type="search" placeholder="Buscar" aria-label="Buscar" />
+        {/* La barra del celular no tiene «Explorar»: al tocar el buscador se abre. */}
+        <input name="q" type="search" placeholder="Buscar" aria-label="Buscar" onFocus={() => matchMedia('(max-width: 760px)').matches && location.pathname !== '/app/explorar' && go('/explorar')} />
       </form>
+      {/* En el celular: lo que no entra en la barra de abajo. */}
+      {session.access && <nav className="quick" aria-label="Accesos">
+        {['Bolsa', 'Chat', 'Avisos'].map((name) => <Link key={name} to={LINKS.find(([n]) => n === name)[1]} aria-label={name}><Icon d={ICONS[name]} /></Link>)}
+      </nav>}
       <div id="account" className="row">
         {session.access
           ? <>
@@ -127,8 +132,12 @@ function Shell() {
         <nav id="nav" className="side" aria-label="Principal">
           {/* Sin cuenta solo lo público: los enlaces privados ni se crean. */}
           {LINKS.filter(([, to]) => session.access || !PRIVATE.includes(to.slice(1))).map(([name, to]) => (
-            <NavLink key={to} to={to} end aria-label={name}><Icon d={ICONS[name]} /><span>{name}</span></NavLink>
+            <NavLink key={to} to={to} end aria-label={name}>{name === 'Perfil' && session.user ? <Avatar user={session.user} /> : <Icon d={ICONS[name]} />}<span>{name}</span></NavLink>
           ))}
+          {/* Barra flotante del celular: Crear al centro y Perfil siempre, aunque no hayas entrado. */}
+          {session.access
+            ? <button type="button" className="create" popoverTarget="crear" aria-label="Crear">+</button>
+            : <><Link className="create" to="/entrar" aria-label="Crear">+</Link><Link className="guest" to="/entrar" aria-label="Perfil"><Icon d={ICONS.Perfil} /></Link></>}
           <Followed path={page} />
         </nav>
         <main id="main" tabIndex={-1}>

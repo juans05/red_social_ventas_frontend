@@ -120,6 +120,8 @@ export const Select = ({ label, options, ...props }) => (
 );
 
 // `eager`: solo para lo que se ve al abrir la pantalla (cargarlo «lazy» lo retrasa).
+/** Luz ambiental: la misma foto, difuminada, detrás de la imagen completa (clase .amb en app.css). */
+export const amb = (url) => (safe(url) ? { '--amb': `url(${JSON.stringify(sized(url, 64))})` } : undefined);
 export const Img = ({ url, className, alt = '', w, eager }) => (safe(url)
   ? <img src={sized(url, w)} className={className} alt={alt} decoding="async" loading={eager ? 'eager' : 'lazy'} />
   : <span className={className} role={alt ? 'img' : undefined} aria-label={alt || undefined} />);

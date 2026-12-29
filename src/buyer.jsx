@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, toast, soles, when, imageOf, upload, socketTo, livekit, session, productCategories, allCategories, DISTRICTS, query, ORIGIN, daysLabel, hourLabel, openNow, chatDraft, liveTag } from './core.js';
-import { useApp, useLoad, Btn, Form, Field, Select, Img, Avatar, Empty, Table, ChatButton } from './ui.jsx';
+import { useApp, useLoad, Btn, Form, Field, Select, Img, amb, Avatar, Empty, Table, ChatButton } from './ui.jsx';
 
 const CHAT_COLORS = ['#B8005C', '#8A5A00', '#6D28D9', '#0F766E', '#C2410C']; // legibles sobre blanco
 const colorOf = (s) => CHAT_COLORS[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % CHAT_COLORS.length];
@@ -65,7 +65,7 @@ const LiveBubble = ({ l }) => (
 
 export const VideoCard = ({ v }) => (
   <Link to={'/short/' + v.id}>
-    <div className="thumb tall"><Img url={v.thumbnailUrl} alt={v.caption || 'Short'} />{v.viewCount != null && <span className="tag bl">{v.viewCount} vistas</span>}
+    <div className="thumb tall amb" style={amb(v.thumbnailUrl)}><Img url={v.thumbnailUrl} alt={v.caption || 'Short'} />{v.viewCount != null && <span className="tag bl">{v.viewCount} vistas</span>}
       {!v.hideLikes && v.likeCount != null && <span className="likes" aria-label={`${v.likeCount} me gusta`}><i aria-hidden="true">♥</i> {v.likeCount}</span>}
     </div>
     {v.caption && <div className="caption">{v.caption}</div>}
@@ -78,13 +78,16 @@ const videoCard = (v) => <VideoCard key={v.id} v={v} />;
 
 const Photo = ({ url, alt, ...img }) => (url ? <Img url={url} alt={alt} {...img} /> : <span className="nophoto">Sin foto</span>);
 
-export const ProductCard = ({ p }) => (
-  <Link to={'/p/' + p.id} className="card">
-    {/* Miniatura: la mitad de peso que la foto grande de Cloudinary. */}
-    <div className="thumb square"><Photo url={imageOf(p)?.replace('w_900,h_1200', 'w_450,h_600')} alt={p.title} /></div>
-    <b>{p.title}</b><span className="price">{soles(p.price)}</span>{p.store && <span className="muted">{p.store.name}</span>}
-  </Link>
-);
+export const ProductCard = ({ p }) => {
+  const photo = imageOf(p)?.replace('w_900,h_1200', 'w_450,h_600'); // miniatura: la mitad de peso que la foto grande de Cloudinary
+  return (
+    <Link to={'/p/' + p.id} className="card">
+      <div className="thumb square amb" style={amb(photo)}><Photo url={photo} alt={p.title} /></div>
+      {/* Jerarquía: primero el precio, después qué es y quién lo vende. */}
+      <span className="price">{soles(p.price)}</span><b>{p.title}</b>{p.store && <span className="muted">{p.store.name}</span>}
+    </Link>
+  );
+};
 const productCard = (p) => <ProductCard key={p.id} p={p} />;
 
 /** Pide la talla antes de separar, si el producto la tiene. */
@@ -212,7 +215,7 @@ const LiveCard = ({ l }) => {
   const tag = liveTag(l);
   return (
     <Link to={'/live/' + l.id}>
-      <div className="thumb wide"><Photo url={l.thumbnailUrl} alt={l.title} /><span className="tag tl live">EN VIVO</span>{tag && <span className="tag bl">{tag}</span>}</div>
+      <div className="thumb wide amb" style={amb(l.thumbnailUrl)}><Photo url={l.thumbnailUrl} alt={l.title} /><span className="tag tl live">EN VIVO</span>{tag && <span className="tag bl">{tag}</span>}</div>
       <div className="row who"><Avatar user={l.host} /><span className="grow"><b>{l.title}</b><span className="muted">{l.store?.name || l.host.displayName || '@' + l.host.username}</span></span></div>
     </Link>
   );
@@ -369,7 +372,7 @@ function ShortView({ v, comments, focus }) {
       <div className="stack">
         {/* En el celular el usuario y los botones van encima del video, para verlos sin bajar. */}
         <div className="reel stack">
-          <div className="player vertical"><video src={v.playbackUrl} poster={v.thumbnailUrl} controls autoPlay loop playsInline muted /></div>
+          <div className="player vertical amb" style={amb(v.thumbnailUrl)}><video src={v.playbackUrl} poster={v.thumbnailUrl} controls autoPlay loop playsInline muted /></div>
           <div className="row author">
             <Avatar user={v.owner} />
             <Link to={'/u/' + v.owner.username} className="grow"><b>{v.owner.displayName || '@' + v.owner.username}</b><div className="muted">{v.caption || ''}</div></Link>
@@ -690,7 +693,7 @@ function ProductView({ p, categories }) {
           {photos.length > 1 && <div className="minis">{photos.map((u, i) => (
             <button key={u} type="button" className="pick" aria-label={`Ver foto ${i + 1}`} aria-current={i === shot ? 'true' : undefined} onClick={() => setShot(i)}><Img url={u} className="mini" /></button>
           ))}</div>}
-          <div className="thumb square"><Photo url={photos[shot]} alt={p.title} w={1200} eager /></div>
+          <div className="thumb square amb" style={amb(photos[shot])}><Photo url={photos[shot]} alt={p.title} w={1200} eager /></div>
         </div>
         <div className="stack">
           {s && <Link className="row" to={'/t/' + s.slug}>{s.logoUrl && <Img url={s.logoUrl} className="avatar" />}<b>Visita la tienda {s.name}</b></Link>}
