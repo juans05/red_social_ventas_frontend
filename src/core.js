@@ -1,6 +1,6 @@
 // Lo común sin pantalla: servidor, sesión y cálculos. Las piezas visibles están en ui.jsx.
 // También en localhost: datos reales. Para probar contra un backend local, cambia esta línea.
-export const API = 'https://redsocialmarketplacebackednd-production.up.railway.app/api/v1';
+export const API = import.meta.env?.VITE_API || 'https://redsocialmarketplacebackednd-production.up.railway.app/api/v1';
 export const ORIGIN = API.replace(/\/api\/v1$/, '');
 
 // ponytail: tokens en localStorage; la defensa es que React escapa todo texto ajeno y la CSP. Cookie httpOnly si el backend la ofrece.

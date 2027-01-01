@@ -340,11 +340,14 @@ export function Shop() {
 export function Short() {
   const { id } = useParams();
   const focus = useSearchParams()[0].get('comentario') || ''; // viene de un aviso
-  const [data, wait] = useLoad(() => Promise.all([api('/videos/' + encodeURIComponent(id)), api(`/videos/${encodeURIComponent(id)}/comments?${query({ focus })}`)]), 'short');
+  const [data, wait] = useLoad(() => Promise.all([api('/videos/' + encodeURIComponent(id)), api(`/videos/${encodeURIComponent(id)}/comments?${query({ focus, sort: 'top' })}`)]), 'short');
   useEffect(() => { if (session.access) api(`/videos/${encodeURIComponent(id)}/view`, { body: {} }).catch(() => {}); }, [id]);
   if (wait) return wait;
   return <ShortView key={id + focus} v={data[0]} comments={data[1].items || data[1]} focus={focus} />;
 }
+
+const TOPICS = { PRODUCT: 'Producto', SERVICE: 'Atención', SHIPPING: 'Envío' };
+const VIEWS = [['top', 'Más apoyadas', { sort: 'top' }], ['recent', 'Recientes', {}], ['buyers', 'Compraron', { sort: 'top', buyers: 1 }]];
 
 function ShortView({ v, comments, focus }) {
   const hold = useHold();
@@ -353,10 +356,23 @@ function ShortView({ v, comments, focus }) {
   const [to, setTo] = useState(null); // a quién se responde; null: comentario general
   const [open, setOpen] = useState(() => (focus && comments[0] ? { [comments[0].id]: true } : {})); // hilos con todas las respuestas a la vista
   const author = (c) => (c.user || c.author)?.username;
+  const [view, setView] = useState('top');
+  const [topic, setTopic] = useState(null); // de qué trata la opinión (solo si el video vende algo)
+  const update = (id, change) => setList((l) => l.map((x) => (x.id === id ? { ...x, ...change } : { ...x, replies: (x.replies || []).map((r) => (r.id === id ? { ...r, ...change } : r)) })));
   const comment = (c) => (
     <div key={c.id} className={c.id === focus ? 'comment focused' : 'comment'}><Avatar user={c.user || c.author} /><div className="grow">
-      <div className="bubble-text"><b>@{author(c)}</b><div>{c.replyTo && <span className="muted">@{c.replyTo} </span>}{c.body}</div></div>
-      {!v.commentsOff && <button type="button" className="link" onClick={() => (session.access ? setTo(c) : go('/entrar'))}>Responder</button>}
+      <div className="bubble-text">
+        <b>@{author(c)}</b>{c.seller && <span className="pill">VENDEDORA</span>}{c.bought && <span className="pill ok">COMPRÓ</span>}{c.topic && <span className="muted"> · {TOPICS[c.topic]}</span>}
+        <div>{c.replyTo && <span className="muted">@{c.replyTo} </span>}{c.body}</div>
+      </div>
+      <div className="row comment-actions">
+        <Btn className="link" aria-label={`Me gusta (${c.likeCount || 0})`} aria-pressed={!!c.likedByMe} onClick={async () => {
+          if (!session.access) return void go('/entrar');
+          const r = await api(`/videos/comments/${c.id}/like`, { method: c.likedByMe ? 'DELETE' : 'POST' });
+          update(c.id, { likedByMe: r.liked, likeCount: r.likeCount });
+        }}><Ico name="like" /><span className="num">{c.likeCount || 0}</span></Btn>
+        {!v.commentsOff && <button type="button" className="link" onClick={() => (session.access ? setTo(c) : go('/entrar'))}>Responder</button>}
+      </div>
     </div></div>
   );
   // En el celular los comentarios suben en un panel sobre el video, como en Facebook; en computadora van al lado.
@@ -379,9 +395,10 @@ function ShortView({ v, comments, focus }) {
           </div>
           <Reactions target="video" id={v.id} initial={{ liked: v.likedByMe, likes: v.likeCount }} url={`${ORIGIN}/v/${v.id}`}
             onShare={() => api(`/videos/${v.id}/share`, { body: {} }).catch(() => {})}>
-            {!v.commentsOff && <button type="button" aria-label="Ver comentarios" onClick={showComments}><Ico name="comment" /><span className="num">{v.commentCount ?? list.length}</span></button>}
+            {!v.commentsOff && <button type="button" aria-label="Ver opiniones" onClick={showComments}><Ico name="comment" /><span className="num">{v.commentCount ?? list.length}</span></button>}
           </Reactions>
         </div>
+        {v.featured && <button type="button" className="link featured" onClick={showComments}><b>Opinión destacada:</b> «{v.featured.body}» <span className="muted">@{v.featured.user.username}</span></button>}
         {(v.products || []).map((p) => (
           <div key={p.id} className="card"><div className="row">
             <Img url={imageOf(p)} className="mini" /><div className="grow"><b>{p.title}</b><div className="price">{soles(p.price)}</div></div>
@@ -391,11 +408,21 @@ function ShortView({ v, comments, focus }) {
       </div>
       <dialog className="chat comments" popover="auto" ref={panel} aria-labelledby="comentarios-titulo">
         <div className="row comments-head">
-          <h3 id="comentarios-titulo" className="grow">Comentarios</h3>
-          <button type="button" className="close" aria-label="Cerrar comentarios" onClick={() => panel.current.hidePopover()}>✕</button>
+          <h3 id="comentarios-titulo" className="grow">Opiniones</h3>
+          <button type="button" className="close" aria-label="Cerrar opiniones" onClick={() => panel.current.hidePopover()}>✕</button>
+        </div>
+        <div className="row chips comment-views">
+          {VIEWS.map(([key, label, params]) => (
+            <Btn key={key} aria-pressed={view === key} onClick={async () => {
+              const r = await api(`/videos/${v.id}/comments?${query(params)}`);
+              setList(r.items || r);
+              setView(key);
+            }}>{label}</Btn>
+          ))}
         </div>
         <div className="errors" />
         <div className="lines"><div className="stack">
+          {!list.length && <p className="muted">{view === 'buyers' ? 'Todavía no opina nadie que haya comprado.' : 'Sé la primera persona en opinar.'}</p>}
           {list.map((c) => {
             const replies = c.replies || [], shown = open[c.id] ? replies : replies.slice(0, 1);
             return (
@@ -409,18 +436,23 @@ function ShortView({ v, comments, focus }) {
             );
           })}
         </div></div>
-        {v.commentsOff ? <p className="muted">Los comentarios están desactivados.</p> : (
+        {v.commentsOff ? <p className="muted">Las opiniones están desactivadas.</p> : (
           <>
             {to && <Replying who={author(to)} cancel={() => setTo(null)} />}
-            <Form className="compose" submit={to ? 'Responder' : 'Comentar'} onSubmit={async (d, f) => {
-              const c = await api(`/videos/${v.id}/comments`, { body: { ...d, ...(to && { replyToId: to.id }) } });
+            {!to && v.products?.length > 0 && <div className="row chips comment-topics" aria-label="¿Sobre qué opinas?">
+              {Object.entries(TOPICS).map(([key, label]) => <button type="button" key={key} aria-pressed={topic === key} onClick={() => setTopic(topic === key ? null : key)}>{label}</button>)}
+            </div>}
+            <p className="muted rules">Aquí tu opinión no se censura. Eso sí: sin insultos, sin amenazas y sin odio.</p>
+            <Form className="compose" submit={to ? 'Responder' : 'Publicar'} onSubmit={async (d, f) => {
+              const c = await api(`/videos/${v.id}/comments`, { body: { ...d, ...(to ? { replyToId: to.id } : topic && { topic }) } });
               if (c.parentId) {
                 setList((l) => l.map((x) => (x.id === c.parentId ? { ...x, replies: [...(x.replies || []), c] } : x)));
                 setOpen((o) => ({ ...o, [c.parentId]: true }));
               } else setList((l) => [c, ...l]);
               setTo(null);
+              setTopic(null);
               f.reset();
-            }}><input name="body" placeholder={to ? 'Escribe tu respuesta' : 'Escribe un comentario'} aria-label="Comentario" required maxLength={500} /></Form>
+            }}><input name="body" placeholder={to ? 'Escribe tu respuesta' : 'Escribe tu opinión'} aria-label="Opinión" required maxLength={500} /></Form>
           </>
         )}
       </dialog>

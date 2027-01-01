@@ -457,6 +457,13 @@ dialog.comments { color: var(--ink); margin: 0; width: auto; }
 .bubble-text { display: inline-block; max-width: 100%; padding: 8px 12px; border-radius: 18px; background: var(--paper); overflow-wrap: anywhere; }
 .comment.focused .bubble-text { box-shadow: 0 0 0 2px var(--fu); }
 .comment .link { display: block; margin-left: 12px; }
+.comment .pill { margin-left: 6px; }
+.comment-actions { gap: 4px; }
+.comment .comment-actions .link { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+.comment-actions [aria-pressed=true] { color: var(--fu); }
+.comment-views, .comment-topics { gap: 8px; padding: 8px 14px 0; }
+.comments .rules { padding: 6px 14px; margin: 0; font-size: 12px; }
+.featured { text-align: left; }
 @media (max-width: 760px) { .bubble-text { background: var(--tint); } }
 
 /* Shorts: usuario y me gusta en las miniaturas. */
