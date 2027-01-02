@@ -65,7 +65,7 @@ const LiveBubble = ({ l }) => (
 
 export const VideoCard = ({ v }) => (
   <Link to={'/short/' + v.id}>
-    <div className="thumb tall amb" style={amb(v.thumbnailUrl)}><Img url={v.thumbnailUrl} alt={v.caption || 'Short'} />{v.viewCount != null && <span className="tag bl">{v.viewCount} vistas</span>}
+    <div className="thumb tall amb" style={amb(v.thumbnailUrl)}><Img url={v.thumbnailUrl} alt={v.caption || 'Short'} />{v.adLabel && <span className="tag tl">{v.adLabel}</span>}{v.viewCount != null && <span className="tag bl">{v.viewCount} vistas</span>}
       {!v.hideLikes && v.likeCount != null && <span className="likes" aria-label={`${v.likeCount} me gusta`}><i aria-hidden="true">♥</i> {v.likeCount}</span>}
     </div>
     {v.caption && <div className="caption">{v.caption}</div>}
@@ -82,7 +82,7 @@ export const ProductCard = ({ p }) => {
   const photo = imageOf(p)?.replace('w_900,h_1200', 'w_450,h_600'); // miniatura: la mitad de peso que la foto grande de Cloudinary
   return (
     <Link to={'/p/' + p.id} className="card">
-      <div className="thumb square amb" style={amb(photo)}><Photo url={photo} alt={p.title} /></div>
+      <div className="thumb square amb" style={amb(photo)}><Photo url={photo} alt={p.title} />{p.adLabel && <span className="tag tl">{p.adLabel}</span>}</div>
       {/* Jerarquía: primero el precio, después qué es y quién lo vende. */}
       <span className="price">{soles(p.price)}</span><b>{p.title}</b>{p.store && <span className="muted">{p.store.name}</span>}
     </Link>
@@ -188,7 +188,7 @@ function Results({ q }) {
         <Link key={u.username} to={'/u/' + u.username} className="card"><div className="row"><Avatar user={u} /><b>{u.displayName}</b></div><span className="muted">@{u.username}</span></Link>
       ))}</div>}
       <div className="grid tall">
-        {(found.promoted || []).filter((x) => x.title).map((p) => <ProductCard key={'ad' + p.id} p={p} />)}
+        {(found.promoted || []).filter((x) => x.title).map((p) => <ProductCard key={'ad' + p.id} p={{ ...p, adLabel: 'Promocionado' }} />)}
         {products.items.map(productCard)}
         {found.videos.map(videoCard)}
       </div>
