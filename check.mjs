@@ -5,7 +5,7 @@ const store = new Map();
 let asked = 0;
 globalThis.dispatchEvent = (e) => { if (e.type === 'vg:entrar') asked++; };
 globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-const { api, session, soles, query, daysLabel, openNow, chatDraft, liveTag, crooked, cleanPath, sized } = await import('./src/core.js');
+const { api, session, soles, query, daysLabel, openNow, chatDraft, liveTag, crooked, cleanPath, sized, videoSrc } = await import('./src/core.js');
 
 // Horario de tienda en hora de Lima (15:00 UTC = 10 am) y mensaje que llega escrito al chat.
 assert.equal(daysLabel([2, 0, 1, 3, 4, 5]), 'Lun a sáb');
@@ -50,4 +50,8 @@ for (const ok of ['/', '/p/cm5abc123', '/t/mi-tienda-a1b2c3', '/u/ana.p_1', '/cr
 for (const bad of ['/p/..%2F..%2Fauth', '/live/a%3Fx', '/p/a%23', '/p/a%5Cb']) assert.equal(cleanPath(bad), false);
 assert.equal(sized('https://res.cloudinary.com/x/image/upload/v1/a.jpg', 240), 'https://res.cloudinary.com/x/image/upload/f_auto,q_auto,c_limit,w_240/v1/a.jpg');
 assert.equal(sized('https://otro.com/a.jpg'), 'https://otro.com/a.jpg');
+const clip = 'https://res.cloudinary.com/x/video/upload/q_auto,vc_auto/v1/a.mp4';
+assert.equal(videoSrc(clip, '720'), 'https://res.cloudinary.com/x/video/upload/q_auto,vc_auto,w_1280,h_1280,c_limit/v1/a.mp4');
+assert.equal(videoSrc(clip, ''), clip);
+assert.equal(videoSrc('https://otro.com/a.mp4', '720'), 'https://otro.com/a.mp4');
 console.log('web app: ok');

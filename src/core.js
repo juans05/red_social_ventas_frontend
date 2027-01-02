@@ -61,6 +61,9 @@ export const when = (d) => new Date(d).toLocaleString('es-PE', { timeZone: 'Amer
 export const safe = (url) => (typeof url === 'string' && /^https:\/\//.test(url) ? url : null);
 /** Cloudinary entrega la foto al ancho pedido y en el formato más liviano que entienda el navegador. */
 export const sized = (url, w = 800) => url.replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/)/, `$1f_auto,q_auto,c_limit,w_${w}/$2`);
+// Calidades de video: el número es el lado corto; el tope se aplica a ambos lados para que valga en vertical y horizontal.
+export const QUALITIES = { 360: 640, 480: 854, 720: 1280, 1080: 1920 };
+export const videoSrc = (url, q) => (QUALITIES[q] ? url?.replace(/(\/video\/upload\/q_auto(,vc_auto)?)\//, `$1,w_${QUALITIES[q]},h_${QUALITIES[q]},c_limit/`) : url);
 export const imageOf = (p) => safe(typeof p?.images?.[0] === 'string' ? p.images[0] : p?.images?.[0]?.url);
 // fetch no informa cuánto lleva subido; XHR sí.
 const send = (url, body, onProgress) => new Promise((ok, fail) => {

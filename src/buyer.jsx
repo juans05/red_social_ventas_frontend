@@ -1,7 +1,7 @@
 // Mirar y comprar: inicio, buscar, short, LIVE, producto, tienda, bolsa y pedidos.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { api, toast, soles, when, imageOf, upload, socketTo, livekit, session, productCategories, allCategories, DISTRICTS, query, ORIGIN, daysLabel, hourLabel, openNow, chatDraft, liveTag } from './core.js';
+import { api, toast, soles, when, imageOf, upload, socketTo, livekit, session, productCategories, allCategories, DISTRICTS, query, ORIGIN, daysLabel, hourLabel, openNow, chatDraft, liveTag, videoSrc, QUALITIES } from './core.js';
 import { useApp, useLoad, Btn, Form, Field, Select, Img, amb, Avatar, Empty, Table, ChatButton } from './ui.jsx';
 
 const CHAT_COLORS = ['#B8005C', '#8A5A00', '#6D28D9', '#0F766E', '#C2410C']; // legibles sobre blanco
@@ -357,6 +357,15 @@ function ShortView({ v, comments, focus }) {
   const [open, setOpen] = useState(() => (focus && comments[0] ? { [comments[0].id]: true } : {})); // hilos con todas las respuestas a la vista
   const author = (c) => (c.user || c.author)?.username;
   const [view, setView] = useState('top');
+  // Calidad elegida; se recuerda en este navegador. Al cambiarla el video sigue donde iba.
+  const [quality, setQuality] = useState(() => localStorage.getItem('vg_calidad') ?? '720');
+  const video = useRef(null);
+  const resumeAt = useRef(0);
+  const pickQuality = (q) => {
+    resumeAt.current = video.current?.currentTime || 0;
+    localStorage.setItem('vg_calidad', q);
+    setQuality(q);
+  };
   const [topic, setTopic] = useState(null); // de qué trata la opinión (solo si el video vende algo)
   const update = (id, change) => setList((l) => l.map((x) => (x.id === id ? { ...x, ...change } : { ...x, replies: (x.replies || []).map((r) => (r.id === id ? { ...r, ...change } : r)) })));
   const comment = (c) => (
@@ -388,7 +397,14 @@ function ShortView({ v, comments, focus }) {
       <div className="stack">
         {/* En el celular el usuario y los botones van encima del video, para verlos sin bajar. */}
         <div className="reel stack">
-          <div className="player vertical amb" style={amb(v.thumbnailUrl)}><video src={v.playbackUrl} poster={v.thumbnailUrl} controls autoPlay loop playsInline muted /></div>
+          <div className="player vertical amb" style={amb(v.thumbnailUrl)}><video ref={video} src={videoSrc(v.playbackUrl, quality)} poster={v.thumbnailUrl} controls autoPlay loop playsInline muted onLoadedMetadata={(e) => { if (resumeAt.current) { e.target.currentTime = resumeAt.current; resumeAt.current = 0; } }} />
+            {videoSrc(v.playbackUrl, 360) !== v.playbackUrl && (
+              <select className="quality" aria-label="Calidad del video" value={quality} onChange={(e) => pickQuality(e.target.value)}>
+                {Object.keys(QUALITIES).map((q) => <option key={q} value={q}>{q}p</option>)}
+                <option value="">Original</option>
+              </select>
+            )}
+          </div>
           <div className="row author">
             <Avatar user={v.owner} />
             <Link to={'/u/' + v.owner.username} className="grow"><b>{v.owner.displayName || '@' + v.owner.username}</b><div className="muted">{v.caption || ''}</div></Link>
