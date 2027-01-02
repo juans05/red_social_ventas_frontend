@@ -12,6 +12,9 @@ import * as buyer from './buyer.jsx';
 const account = Object.fromEntries(['Profile', 'MyStore', 'Studio', 'Communities', 'Community', 'Ads', 'Earnings', 'Saved', 'Notices', 'Chats', 'CreateLive', 'NewShort', 'LoginModal']
   .map((name) => [name, lazy(() => import('./account.jsx').then((m) => ({ default: m[name] })))]));
 
+const people = Object.fromEntries(['FollowList', 'CloseFriends', 'Blocked']
+  .map((name) => [name, lazy(() => import('./people.jsx').then((m) => ({ default: m[name] })))]));
+
 const ICONS = {
   Inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   Tienda: 'M3 7h18l-2 9H5zM3 7 2 3M9 20a1 1 0 1 0 0 .1M16 20a1 1 0 1 0 0 .1',
@@ -24,11 +27,12 @@ const ICONS = {
   Perfil: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
 };
 const LINKS = [['Inicio', '/'], ['Tienda', '/productos'], ['Explorar', '/explorar'], ['Comunidades', '/comunidades'], ['Bolsa', '/bolsa'], ['Mi tienda', '/tienda'], ['Chat', '/chat'], ['Avisos', '/avisos'], ['Perfil', '/perfil']];
-const PRIVATE = ['bolsa', 'pedidos', 'pedido', 'perfil', 'subir', 'guardados', 'tienda', 'estudio', 'crear-live', 'publicidad', 'ganancias', 'avisos', 'chat'];
+const PRIVATE = ['bolsa', 'pedidos', 'pedido', 'perfil', 'subir', 'guardados', 'tienda', 'estudio', 'crear-live', 'publicidad', 'ganancias', 'avisos', 'chat', 'super-amigos', 'bloqueados'];
 const ROUTES = [
   ['/', buyer.Home], ['/productos', buyer.Shop], ['/explorar', buyer.Explore], ['/short/:id', buyer.Short], ['/live/:id', buyer.Live],
   ['/p/:id', buyer.Product], ['/t/:slug', buyer.StorePage], ['/bolsa', buyer.Bag], ['/pedidos', buyer.Orders], ['/pedido/:id', buyer.Order],
-  ['/perfil', account.Profile], ['/u/:username', account.Profile], ['/tienda/:tab?', account.MyStore], ['/estudio', account.Studio],
+  ['/perfil', account.Profile], ['/u/:username', account.Profile], ['/u/:username/:kind', people.FollowList],
+  ['/super-amigos', people.CloseFriends], ['/bloqueados', people.Blocked], ['/tienda/:tab?', account.MyStore], ['/estudio', account.Studio],
   ['/comunidades', account.Communities], ['/c/:slug', account.Community], ['/publicidad', account.Ads], ['/ganancias', account.Earnings],
   ['/guardados', account.Saved], ['/avisos', account.Notices], ['/chat/:id?', account.Chats],
 ];

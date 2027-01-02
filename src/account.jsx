@@ -148,6 +148,8 @@ function StoreTab({ slug }) {
 
 const Panel = ({ to, title, sub }) => <Link className="card row" to={to}><span className="grow"><b>{title}</b><span className="muted">{sub}</span></span><span aria-hidden="true">›</span></Link>;
 
+const compact = (n) => (n || 0).toLocaleString('es-PE', { notation: 'compact' });
+
 export function Profile() {
   const { username } = useParams();
   const mine = !username;
@@ -183,7 +185,7 @@ export function Profile() {
         <div className="who-is">
           <h1>{u.displayName}{u.challengesDone > 0 && <span className="pill">Nivel {u.level}</span>}</h1>
           <div className="muted">@{u.username}</div>
-          <dl>{[[u.videos, 'shorts'], [u.followers, 'seguidores'], [u.following, 'seguidos']].map(([n, l]) => <div key={l}><dt>{l}</dt><dd>{(n || 0).toLocaleString('es-PE', { notation: 'compact' })}</dd></div>)}</dl>
+          <dl>{[[u.videos, 'shorts'], [u.followers, 'seguidores'], [u.following, 'seguidos']].map(([n, l]) => <div key={l}><dt>{l}</dt><dd>{l === 'shorts' ? compact(n) : <Link to={`/u/${u.username}/${l}`} aria-label={`Ver ${l}`}>{compact(n)}</Link>}</dd></div>)}</dl>
           {u.bio && <p>{u.bio}</p>}
           {u.website && <a className="site" href={/^https?:\/\//i.test(u.website) ? u.website : 'https://' + u.website} target="_blank" rel="noopener nofollow">🔗 {u.website.replace(/^https?:\/\/(www\.)?/i, '')}</a>}
         </div>
@@ -193,7 +195,11 @@ export function Profile() {
           {!u.isMe && (u.store || u.isFriend) && <ChatButton userId={u.id} draft={u.store && !u.isFriend ? 'Hola, te vi en Ventigo' : undefined} />}
           <Btn onClick={() => shareProfile(u.username)}>Compartir</Btn>
           {(u.isMe || session.access) && <details className="more"><summary className="btn" aria-label="Más opciones">⋯</summary><div>
-            {u.isMe ? <Btn onClick={async () => { await api('/auth/logout', { body: { refreshToken: session.refresh } }).catch(() => {}); session.clear(); window.location.assign(import.meta.env.BASE_URL); }}>Salir</Btn>
+            {u.isMe ? <><Link className="btn" to="/super-amigos">Súper amigos</Link><Link className="btn" to="/bloqueados">Bloqueados</Link><Btn onClick={async () => { await api('/auth/logout', { body: { refreshToken: session.refresh } }).catch(() => {}); session.clear(); window.location.assign(import.meta.env.BASE_URL); }}>Salir</Btn><Btn onClick={async () => {
+              if (!window.confirm('¿Cerrar sesión en todos tus dispositivos, incluido este?')) return;
+              try { await api('/auth/logout-all', { method: 'POST' }); } catch (x) { return void toast(x.message); }
+              session.clear(); window.location.assign(import.meta.env.BASE_URL);
+            }}>Salir de todos los dispositivos</Btn></>
               : u.blockedAs ? <Btn onClick={() => block(null)}>{u.blockedAs === 'BLOCK' ? 'Desbloquear' : 'Dejar de silenciar'}</Btn>
                 : <><Btn onClick={() => block('MUTE')}>Silenciar</Btn><Btn onClick={() => block('BLOCK')}>Bloquear</Btn></>}
           </div></details>}

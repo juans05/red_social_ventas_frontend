@@ -383,6 +383,8 @@ body:has(.uploader[open]) { overflow: hidden; }
 .ptabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); }
 .ptabs button { background: none; border-radius: 0; padding: 10px 0; color: var(--muted); border-bottom: 3px solid transparent; }
 .ptabs button[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--fu); }
+.ptabs a { padding: 10px 0; color: var(--muted); border-bottom: 3px solid transparent; font-weight: 600; }
+.ptabs a[aria-current=page] { color: var(--ink); border-bottom-color: var(--fu); }
 .editor { padding: 20px; flex-direction: column; gap: 14px; }
 .editor[open] { display: flex; }
 .editor .photo { flex-direction: row; align-items: center; gap: 12px; }
@@ -596,3 +598,8 @@ a.card:has(> .thumb.square) > .muted { font-size: var(--t1); }
   .tag:not(.live, .money) { background: var(--ink); }
   @media (max-width: 760px) { .side { background: var(--ink); } }
 }
+
+/* Fila de persona: nombre a la izquierda, botón a la derecha. */
+.card.person { flex-direction: row; flex-wrap: nowrap; align-items: center; }
+.person > a { flex: 1; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; text-align: left; }
+.person > a .grow { min-width: 0; overflow-wrap: anywhere; }
