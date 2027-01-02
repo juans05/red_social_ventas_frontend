@@ -6,7 +6,41 @@ import { useApp, useLoad, Btn, Form, Field, Select, Img, Avatar, Empty, Stat, Ta
 import { VideoCard, ProductCard, Status, ORDER_STATUS, useChatLines, ChatLine, Replying } from './buyer.jsx';
 
 // Modal sobre la página en la que estabas; al cerrarlo, main.jsx vuelve a ella.
+// La misma regla que exige el servidor.
+const PASSWORD = { type: 'password', required: true, minLength: 8, maxLength: 50, autoComplete: 'new-password', pattern: '(?=.*[a-z])(?=.*[A-Z])(?=.*(\\d|[^A-Za-z0-9])).{8,50}', title: '8 caracteres o más, con mayúscula, minúscula y un número o símbolo' };
+
+// Dos pasos: pedir el código al correo y usarlo para poner otra contraseña.
+function Recover({ onBack }) {
+  const [email, setEmail] = useState('');
+  const send = (to) => api('/auth/forgot-password', { body: { email: to } });
+  return (
+    <div className="stack">
+      {!email ? (
+        <Form key="pedir" submit="Enviarme un código" onSubmit={async (d) => { await send(d.email); setEmail(d.email); }}>
+          <p className="muted">Escribe tu correo y te enviamos un código de 6 dígitos. Después de 3 pedidos seguidos hay que esperar 2 horas.</p>
+          <Field label="Correo" name="email" type="email" required autoComplete="email" />
+        </Form>
+      ) : (
+        <Form key="cambiar" submit="Cambiar contraseña" onSubmit={async (d) => {
+          if (d.password !== d.repeat) throw new Error('Las contraseñas no coinciden.');
+          await api('/auth/reset-password', { body: { email, code: d.code, password: d.password } });
+          onBack();
+          toast('Contraseña cambiada. Entra con la nueva.');
+        }}>
+          <p className="muted">Si <b>{email}</b> tiene una cuenta, le llegó un código. Vence en 15 minutos; revisa también el spam.</p>
+          <Field label="Código" name="code" required inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="one-time-code" />
+          <Field label="Nueva contraseña" name="password" {...PASSWORD} />
+          <Field label="Repite la contraseña" name="repeat" {...PASSWORD} />
+          <button type="button" className="link" onClick={() => send(email).then(() => toast('Te enviamos otro código, salvo que haya pasado menos de un minuto o ya pidieras 3 (espera 2 horas).'), (x) => toast(x.message))}>Enviar otro código</button>
+        </Form>
+      )}
+      <button type="button" className="link" onClick={onBack}>Volver a entrar</button>
+    </div>
+  );
+}
+
 export function LoginModal({ onClose }) {
+  const [recover, setRecover] = useState(false);
   const dialog = useRef(null);
   const [tab, setTab] = useState(0);
   const [mfa, setMfa] = useState(false);
@@ -26,9 +60,10 @@ export function LoginModal({ onClose }) {
       </div>
       <div className="auth-body">
         {/* Una cosa a la vez: entrar o crear cuenta. */}
-        <div className="auth-tabs">{['Entrar', 'Crear cuenta'].map((label, i) => <button key={label} type="button" aria-pressed={tab === i} onClick={() => show(i)}>{label}</button>)}</div>
+        <div className="auth-tabs" hidden={recover}>{['Entrar', 'Crear cuenta'].map((label, i) => <button key={label} type="button" aria-pressed={tab === i} onClick={() => show(i)}>{label}</button>)}</div>
         <div className="errors" role="alert" />
-        <div hidden={tab !== 0}>
+        {recover && <Recover onBack={() => { show(0); setRecover(false); }} />}
+        <div hidden={recover || tab !== 0}>
           <Form submit="Entrar" onSubmit={async (d) => {
             try {
               enter(await api('/auth/login', { body: { email: d.email, password: d.password, ...(d.twoFactorCode && { twoFactorCode: d.twoFactorCode }) } }));
@@ -42,8 +77,9 @@ export function LoginModal({ onClose }) {
             <Field label="Contraseña" name="password" type="password" required autoComplete="current-password" />
             <label hidden={!mfa}>Código de verificación en dos pasos<input ref={code} name="twoFactorCode" inputMode="numeric" autoComplete="one-time-code" /></label>
           </Form>
+          <button type="button" className="link" onClick={() => { show(0); setRecover(true); }}>¿Olvidaste tu contraseña?</button>
         </div>
-        <div hidden={tab !== 1}>
+        <div hidden={recover || tab !== 1}>
           <Form submit="Crear cuenta" onSubmit={async (d) => {
             enter(await api('/auth/register', { body: { fullName: d.fullName, username: d.username, email: d.email, password: d.password, birthDate: d.birthDate, acceptTerms: true } }));
             toast('Te enviamos un código para verificar tu correo. Escríbelo en Perfil.');
@@ -51,7 +87,7 @@ export function LoginModal({ onClose }) {
             <Field label="Nombre" name="fullName" required minLength={2} />
             <Field label="Usuario" name="username" required minLength={3} maxLength={30} pattern="[A-Za-z0-9._]+" />
             <Field label="Correo" name="email" type="email" required />
-            <Field label="Contraseña" name="password" type="password" required minLength={8} autoComplete="new-password" />
+            <Field label="Contraseña" name="password" {...PASSWORD} />
             <Field label="Fecha de nacimiento (solo mayores de 18)" name="birthDate" type="date" required />
             <label className="check"><input type="checkbox" required /><span>Acepto los {legal('terminos', 'Términos')} y la {legal('privacidad', 'Política de privacidad')}</span></label>
           </Form>
